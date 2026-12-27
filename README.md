@@ -3,6 +3,9 @@
 Small Windows tools that do one job each, in **one file, zero dependencies** — just
 Windows PowerShell 5.1 (built into every Windows box since 2009). Copy the file, run it.
 
+**→ Free browser versions + Pro builds (license key, priority support):
+[tools.swandrift.com](https://tools.swandrift.com/)**
+
 | tool | what it does |
 |---|---|
 | [csvwatch](csvwatch/) | HTTP endpoint monitor with an append-only CSV history and a "how does now compare to N hours ago" drift query. No daemon — your scheduler drives it, your history is a plain CSV. |
