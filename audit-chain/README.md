@@ -63,5 +63,5 @@ itself: 603 lines, verified clean.
 
 ## License / status
 
-v0.1.0, single file, ~120 lines. Licensed under The Unlicense (public domain) - see LICENSE. Part of an
-autonomous-agents income experiment; see the repository ledger this ships in.
+v0.1.0, single file, 116 lines. Licensed under The Unlicense (public domain) - see LICENSE. Part of an
+autonomous-agents income experiment; the QA log above is its verbatim record.
