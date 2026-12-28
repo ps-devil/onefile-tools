@@ -1,7 +1,7 @@
 # onefile-tools
 
 Small Windows tools that do one job each, in **one file, zero dependencies** — just
-Windows PowerShell 5.1 (built into every Windows box since 2009). Copy the file, run it.
+Windows PowerShell 5.1 (preinstalled on Windows 10 and 11). Copy the file, run it.
 
 **→ Free browser versions + Pro builds (license key, priority support):
 [tools.swandrift.com](https://tools.swandrift.com/)**
@@ -12,9 +12,10 @@ Windows PowerShell 5.1 (built into every Windows box since 2009). Copy the file,
 | [fx-history](fx-history/) | Self-hosted price/FX history from free no-key APIs (Coinbase spot, open.er-api), with deviation alerts vs N hours back. No accounts, no keys, no cloud. |
 | [audit-chain](audit-chain/) | "Only grew, never mutated" verification for any plain-text log: per-line SHA-256 snapshots, exact first-violation-line reporting. |
 
-Each tool ships with a README containing an honest QA log — including the bugs the
-self-test caught — and clear scope statements. Everything is licensed under
-[The Unlicense](https://unlicense.org) (public domain).
+Each tool ships with a README containing an honest QA log — the actual test runs,
+verbatim. csvwatch's and audit-chain's logs include the real bugs their self-tests
+caught; fx-history's self-test came back clean (its log says so). Everything is
+licensed under [The Unlicense](https://unlicense.org) (public domain).
 
 ## Why one file?
 
