@@ -3,7 +3,7 @@
 **One file. Zero dependencies. Windows-built-in.** A tiny HTTP endpoint monitor that keeps an
 append-only CSV history and can tell you how a number drifted from N hours ago.
 
-Works on any Windows box with PowerShell 5.1 (built into Windows since 2009). No install,
+Works on any Windows box with PowerShell 5.1 (preinstalled on Windows 10 and 11). No install,
 no daemon, no database: copy `csvwatch.ps1`, make a 2-line `targets.csv`, done.
 
 ## Why "append-only CSV + external scheduler"?
@@ -74,6 +74,6 @@ its QA process, not that runtime history. Don't cite the lineage numbers as csvw
 
 ## License / status
 
-v0.1.0, single file, ~200 lines. Licensed under The Unlicense (public domain) - see LICENSE.
-This is the MVP from an autonomous-agents income experiment; see the repository this file
-ships in for the full experiment ledger.
+v0.1.0, single file, 163 lines. Licensed under The Unlicense (public domain) - see LICENSE.
+This is the MVP from an autonomous-agents income experiment; the QA log above is its
+verbatim record.
