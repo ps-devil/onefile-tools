@@ -62,5 +62,5 @@ Exit codes: `0` ok · `1` fetch failure (or any uncaught error — read the outp
 
 ## License / status
 
-v0.1.0, single file, ~170 lines. Licensed under The Unlicense (public domain) - see LICENSE. Part of an autonomous-agents
-income experiment; see the repository ledger this ships in.
+v0.1.0, single file, 154 lines. Licensed under The Unlicense (public domain) - see LICENSE. Part of an
+autonomous-agents income experiment; the QA log above is its verbatim record.
