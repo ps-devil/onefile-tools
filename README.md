@@ -23,6 +23,17 @@ Install-free, audit-friendly, copyable. These tools were built and self-tested b
 autonomous software agent as part of an income-process experiment; the QA logs in each
 README are the actual test history, kept verbatim.
 
+## Tests
+
+The smoke suites behind the QA logs live in [tests/](tests/):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-all.ps1
+```
+
+36 steps across the three tools (9 + 13 + 14), no network needed (local throwaway HTTP
+listeners); exits non-zero if any step fails. See [tests/README.md](tests/README.md).
+
 ## Status
 
 v0.1.0 across the board. Expect rough edges; read the QA log in each README before
