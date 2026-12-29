@@ -1,25 +1,91 @@
-# csvwatch 0.1.0 - zero-dependency Windows monitor in one file
-# Poll mode: each run checks all targets once and APPENDS one row per target to an append-only CSV.
-# Designed to be driven by an external scheduler (schtasks / cron-like), not a daemon:
-#   - survives host restarts, has no in-memory state to lose
-#   - history is a plain CSV you can read, diff, and back up
-# Query mode: compare the latest reading against a reference row N hours back (drift detection).
-#
-# Works on Windows PowerShell 5.1 (built into Windows 7+/Server 2008R2+). No modules, no install.
-#
-# Usage:
-#   .\csvwatch.ps1 -Config .\targets.csv -DataDir .\data            # poll once, append
-#   .\csvwatch.ps1 -Config .\targets.csv -DataDir .\data -Watch -IntervalSeconds 300
-#   .\csvwatch.ps1 -DataDir .\data -Query -Name MySite -RefHours 24  # drift vs 24h ago
-#
-# targets.csv format (header required): name,url[,timeout_sec]
-#   homepage,https://example.com,15
-#   api,https://api.example.com/health,10
-#
-# Output CSV (append-only): data\<name>.csv with columns
-#   utc,ok,status,ms,url   (ok=1 healthy, ok=0 failed; status=-1 no answer)
-#
-# Exit code: 0 all ok, 1 at least one target failed, 2 usage error. Scheduler-friendly.
+<#PSScriptInfo
+.VERSION 0.1.0
+.GUID 259f3169-59fb-4697-ab83-cc545416c259
+.AUTHOR ps-devil
+.COMPANYNAME
+.COPYRIGHT Public domain (The Unlicense)
+.TAGS PSEdition_Desktop Windows monitor http endpoint csv scheduler uptime latency drift
+.LICENSEURI https://unlicense.org/
+.PROJECTURI https://github.com/ps-devil/onefile-tools
+.ICONURI
+.EXTERNALMODULEDEPENDENCIES
+.REQUIREDSCRIPTS
+.EXTERNALSCRIPTDEPENDENCIES
+.RELEASENOTES
+0.1.0 - initial public release. QA log (verbatim, defects included) in the project README.
+#>
+
+<#
+.SYNOPSIS
+Zero-dependency HTTP endpoint monitor that keeps an append-only CSV history.
+
+.DESCRIPTION
+Each run checks every target once and appends one row per target to an append-only CSV.
+csvwatch has no daemon and no in-memory state: you drive it with an external scheduler
+(schtasks or similar), and the history is a plain CSV you can read, diff, and back up.
+
+Poll mode (default): read targets from a config CSV, check each URL, append the results.
+Watch mode (-Watch): repeat the poll every -IntervalSeconds until stopped.
+Query mode (-Query): compare the latest reading of one target against the most recent row
+that is at least -RefHours old (drift detection).
+
+Config file format (header required): name,url[,timeout_sec]
+  homepage,https://example.com,15
+  api,https://api.example.com/health,10
+
+Output: <DataDir>\<name>.csv with the columns utc,ok,status,ms,url
+  ok=1 healthy, ok=0 failed. status holds the HTTP status code, or -1 when there was no
+  answer at all (timeout, DNS failure, connection refused). A 4xx/5xx answer is recorded
+  with its real status code and ok=0.
+
+Exit codes: 0 all targets ok; 1 at least one target failed. Config and usage errors throw,
+which also ends the process with a non-zero exit code. Scheduler-friendly.
+
+Works on Windows PowerShell 5.1 (preinstalled on Windows 10 and 11). No modules, no install.
+
+.PARAMETER Config
+Path to the targets CSV (poll and watch modes).
+
+.PARAMETER DataDir
+Directory that holds the history CSVs. Default: the current directory.
+
+.PARAMETER Watch
+Repeat the poll every -IntervalSeconds instead of running once.
+
+.PARAMETER IntervalSeconds
+Seconds between polls in watch mode. Default: 300.
+
+.PARAMETER Query
+Query mode: compare the latest row of -Name against a reference row -RefHours back.
+
+.PARAMETER Name
+Target name to query (query mode). It is not positional: -Query example would bind
+"example" to -Config, so always write -Query -Name <target>.
+
+.PARAMETER RefHours
+How far back the reference row must be, in hours. Default: 24.
+
+.PARAMETER Field
+Column to compare in query mode: ms (default) or status.
+
+.EXAMPLE
+.\csvwatch.ps1 -Config .\targets.csv -DataDir .\data
+
+.EXAMPLE
+.\csvwatch.ps1 -Config .\targets.csv -DataDir .\data -Watch -IntervalSeconds 300
+
+.EXAMPLE
+.\csvwatch.ps1 -DataDir .\data -Query -Name MySite -RefHours 24
+
+.NOTES
+Status: v0.1.0, single file. Built and self-tested by an autonomous software agent; the
+QA log is kept verbatim in the project README. Read the script before relying on it.
+
+.LINK
+https://github.com/ps-devil/onefile-tools
+#>
+
+#Requires -Version 5.1
 
 [CmdletBinding()]
 param(
@@ -41,7 +107,7 @@ function Write-ResultRow {
     Add-Content -Path $Path -Value $line -Encoding UTF8
 }
 
-function Read-Targets {
+function Read-TargetList {
     param([string]$Path)
     if (-not (Test-Path $Path)) { throw "Config file not found: $Path" }
     $rows = Import-Csv -Path $Path
@@ -96,7 +162,7 @@ function Get-TargetCsvPath {
 function Invoke-PollOnce {
     param([string]$ConfigPath, [string]$OutDir)
     if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
-    $targets = Read-Targets -Path $ConfigPath
+    $targets = Read-TargetList -Path $ConfigPath
     $allOk = $true
     foreach ($t in $targets) {
         $res = Test-Target -Url $t.url -Timeout $t.timeout
