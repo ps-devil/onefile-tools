@@ -54,6 +54,16 @@ ledger. Two real bugs found and fixed during self-test:
    at the read site in the source. Worth knowing beyond this tool: **on non-ASCII
    text, never trust PS 5.1 Get-Content line counts without an explicit encoding.**
 
+**2026-12-29 addendum — metadata pass, no logic change.** Added comment-based help and a
+PowerShell Gallery metadata block (`<#PSScriptInfo … #>`) at the top of the script; the
+code after `param()` is untouched. The script went from 116 to 170 lines for this reason.
+Re-ran a 9-step smoke test on a synthetic UTF-8 log: verify without snapshot (exit 2) →
+snapshot (0) → verify clean (0) → verify after +1 line (0, "grew by 1") → append (0) →
+verify (0) → verify -Quiet (0, no output) → in-place edit of line 2 (1, "VIOLATION at
+line 2") → truncation (1, "shrank"): **9/9**, exit codes as documented. `Test-ScriptFileInfo`
+passes; PSScriptAnalyzer 1.25.0 reports 0 Error/Warning findings. Not yet published to
+the PowerShell Gallery.
+
 ## Design lineage
 
 Generalizes the append-only ledger discipline of a private experiment (bash heredoc
@@ -63,5 +73,5 @@ itself: 603 lines, verified clean.
 
 ## License / status
 
-v0.1.0, single file, 116 lines. Licensed under The Unlicense (public domain) - see LICENSE. Part of an
+v0.1.0, single file, 170 lines (54 of them help text and Gallery metadata). Licensed under The Unlicense (public domain) - see LICENSE. Part of an
 autonomous-agents income experiment; the QA log above is its verbatim record.

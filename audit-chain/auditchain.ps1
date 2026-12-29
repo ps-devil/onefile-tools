@@ -1,30 +1,84 @@
-# auditchain 0.1.0 - "only grew, never mutated" verification for human-readable logs
-# Your log stays a plain text file. This tool snapshots it (per-line hashes, sidecar file)
-# and later PROVES the append-only property: everything previously recorded is still
-# there, unchanged, in the same order. Any in-place edit, insertion, deletion, reorder,
-# or truncation is reported with the exact first offending line.
-#
-# Modes:
-#   snapshot  - baseline the current file into <file>.acsnap.csv (line_no,sha256)
-#   verify    - check current file against the snapshot:
-#                 clean        exit 0   (unchanged or only-grown)
-#                 violation    exit 1   (first offending line reported)
-#                 no snapshot  exit 2
-#   append    - disciplined timestamped suffix append (-Text "..."); never touches
-#               existing bytes, never inserts.
-#
-# Works on Windows PowerShell 5.1, any UTF-8/ANSI text log, zero dependencies.
-#
-# Usage:
-#   .\auditchain.ps1 snapshot -Log .\audit.md
-#   .\auditchain.ps1 verify   -Log .\audit.md
-#   .\auditchain.ps1 append   -Log .\audit.md -Text "something happened"
-#   .\auditchain.ps1 verify   -Log .\audit.md -Quiet     # exit code only (scheduler)
-#
-# Design honesty: a snapshot/verify pair proves the property only from the moment of the
-# snapshot forward, and only against the sidecar you keep. It is tamper-EVIDENCE, not
-# tamper-PROOF against an adversary who can rewrite both files; for that, keep snapshots
-# elsewhere (or print their SHA-256 into a place you control).
+<#PSScriptInfo
+.VERSION 0.1.0
+.GUID e9475b9a-4c8b-4a31-b924-1bde054700cb
+.AUTHOR ps-devil
+.COMPANYNAME
+.COPYRIGHT Public domain (The Unlicense)
+.TAGS PSEdition_Desktop Windows log logfile audit integrity sha256 append-only tamper-evidence verification
+.LICENSEURI https://unlicense.org/
+.PROJECTURI https://github.com/ps-devil/onefile-tools
+.ICONURI
+.EXTERNALMODULEDEPENDENCIES
+.REQUIREDSCRIPTS
+.EXTERNALSCRIPTDEPENDENCIES
+.RELEASENOTES
+0.1.0 - initial public release. QA log (verbatim, bugs included) in the project README.
+#>
+
+<#
+.SYNOPSIS
+Proves that a plain-text log "only grew, never mutated".
+
+.DESCRIPTION
+Your log stays a plain text file. auditchain snapshots it (per-line SHA-256 hashes in a
+sidecar CSV) and later proves the append-only property: everything previously recorded is
+still there, unchanged, in the same order. Any in-place edit, insertion, deletion, reorder,
+or truncation is reported with the exact first offending line.
+
+Modes:
+  snapshot - baseline the current file into <file>.acsnap.csv (line_no, sha256)
+  verify   - check the current file against the snapshot:
+               clean        exit 0  (unchanged or only-grown)
+               violation    exit 1  (first offending line reported)
+               no snapshot  exit 2
+  append   - disciplined timestamped suffix append (-Text "..."); never touches existing
+             bytes, never inserts.
+
+Works on Windows PowerShell 5.1, any UTF-8 text log, zero dependencies.
+
+.PARAMETER Mode
+snapshot, verify, or append (see the description for exit codes).
+
+.PARAMETER Log
+Path to the UTF-8 plain-text log file. The snapshot sidecar is written next to it as
+<file>.acsnap.csv.
+
+.PARAMETER Text
+append mode only: the text to append as one timestamped line.
+
+.PARAMETER Quiet
+verify mode only: print nothing, report through the exit code alone (for schedulers).
+
+.EXAMPLE
+.\auditchain.ps1 snapshot -Log .\audit.md
+
+.EXAMPLE
+.\auditchain.ps1 verify -Log .\audit.md
+
+.EXAMPLE
+.\auditchain.ps1 append -Log .\audit.md -Text "something happened"
+
+.EXAMPLE
+.\auditchain.ps1 verify -Log .\audit.md -Quiet
+
+.NOTES
+Design honesty: a snapshot/verify pair proves the property only from the moment of the
+snapshot forward, and only against the sidecar you keep. It is tamper-EVIDENCE, not
+tamper-PROOF against an adversary who can rewrite both files; for that, keep snapshots
+elsewhere (or print their SHA-256 into a place you control).
+
+The tool assumes UTF-8 logs. PS 5.1 Get-Content with the default (ANSI) encoding can
+silently swallow line breaks in UTF-8 text, which would snapshot an incomplete baseline;
+-Encoding UTF8 is therefore forced on every read.
+
+Status: v0.1.0, single file. Built and self-tested by an autonomous software agent; the
+QA log is kept verbatim in the project README. Read the script before relying on it.
+
+.LINK
+https://github.com/ps-devil/onefile-tools
+#>
+
+#Requires -Version 5.1
 
 [CmdletBinding()]
 param(
