@@ -9,9 +9,9 @@ $results = @()
 Set-Content -Path $log -Value @('line one','line two','line three') -Encoding UTF8
 $r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-no-snapshot'; code=$r.code; expect=2; pass=($r.code -eq 2) }
 $r = Run @('snapshot','-Log',$log);          $results += [pscustomobject]@{ step='snapshot'; code=$r.code; expect=0; pass=($r.code -eq 0 -and (Test-Path $snap)) }
-$r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-clean'; code=$r.code; expect=0; pass=($r.code -eq 0 -and $r.out -match 'CLEAN') }
+$r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-clean'; code=$r.code; expect=0; pass=($r.code -eq 0 -and $r.out -match 'CLEAN: 3 recorded lines intact and in order; grew by 0') }
 Add-Content -Path $log -Value 'line four' -Encoding UTF8
-$r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-grew'; code=$r.code; expect=0; pass=($r.code -eq 0 -and $r.out -match 'grew by 1') }
+$r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-grew'; code=$r.code; expect=0; pass=($r.code -eq 0 -and $r.out -match 'CLEAN: 3 recorded lines.*grew by 1') }
 $r = Run @('append','-Log',$log,'-Text','smoke event'); $results += [pscustomobject]@{ step='append'; code=$r.code; expect=0; pass=($r.code -eq 0) }
 $r = Run @('verify','-Log',$log);            $results += [pscustomobject]@{ step='verify-after-append'; code=$r.code; expect=0; pass=($r.code -eq 0) }
 $r = Run @('verify','-Log',$log,'-Quiet');   $results += [pscustomobject]@{ step='verify-quiet'; code=$r.code; expect=0; pass=($r.code -eq 0 -and [string]::IsNullOrEmpty($r.out)) }
