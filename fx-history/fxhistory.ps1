@@ -1,25 +1,91 @@
-# fxhistory 0.1.0 - self-hosted price / FX history in one file, no accounts, no keys
-# Poll mode: fetches each configured series from a free public JSON API and APPENDS
-#   utc,value rows to an append-only CSV. Designed for an external scheduler.
-# Query mode: compares the latest reading against a reference row N hours back and
-#   optionally alerts when the deviation exceeds a threshold (the "vs-24h-ago" rule).
-#
-# Works on Windows PowerShell 5.1. No modules, no install, no API keys, no signups.
-#
-# Usage:
-#   .\fxhistory.ps1 -Config .\series.csv -DataDir .\data          # poll once, append
-#   .\fxhistory.ps1 -Config .\series.csv -DataDir .\data -Watch -IntervalSeconds 3600
-#   .\fxhistory.ps1 -DataDir .\data -Query -Name btcusd -RefHours 24
-#   .\fxhistory.ps1 -DataDir .\data -Query -Name btcusd -RefHours 24 -AlertPct 5
-#     (exit 3 + [ALERT] line when |deviation| > threshold; 0 otherwise)
-#
-# series.csv format (header required): name,url,path[,timeout_sec]
-#   path = dotted lookup into the parsed JSON, e.g.  data.amount   or   rates.CNY
-#   btcusd,https://api.coinbase.com/v2/prices/BTC-USD/spot,data.amount,15
-#   usdcny,https://open.er-api.com/v6/latest/USD,rates.CNY,15
-#
-# Output CSV (append-only): data\<name>.csv with columns utc,value
-# Exit codes: 0 ok / 1 fetch failure / 2 usage error / 3 query alert tripped.
+<#PSScriptInfo
+.VERSION 0.1.0
+.GUID fb44fc0c-56f0-4540-8c78-20ad09e14990
+.AUTHOR ps-devil
+.COMPANYNAME
+.COPYRIGHT Public domain (The Unlicense)
+.TAGS PSEdition_Desktop Windows finance fx exchange-rate price history json csv scheduler alert
+.LICENSEURI https://unlicense.org/
+.PROJECTURI https://github.com/ps-devil/onefile-tools
+.ICONURI
+.EXTERNALMODULEDEPENDENCIES
+.REQUIREDSCRIPTS
+.EXTERNALSCRIPTDEPENDENCIES
+.RELEASENOTES
+0.1.0 - initial public release. QA log (verbatim) in the project README.
+#>
+
+<#
+.SYNOPSIS
+Self-hosted price / FX history in one file: no accounts, no API keys, no cloud.
+
+.DESCRIPTION
+Fetches any JSON point from a free public API on a schedule you control, keeps an
+append-only CSV of utc,value rows, and answers one question: how does the latest reading
+compare to N hours ago, and should that alarm me?
+
+Poll mode (default): fetch each configured series once and append one row per series.
+Watch mode (-Watch): repeat the poll every -IntervalSeconds until stopped.
+Query mode (-Query): compare the latest reading of one series against the most recent row
+that is at least -RefHours old; with -AlertPct, exit 3 when the deviation exceeds the limit.
+
+Config file format (header required): name,url,path[,timeout_sec]
+  path is a dotted lookup into the parsed JSON, for example data.amount or rates.CNY
+  btcusd,https://api.coinbase.com/v2/prices/BTC-USD/spot,data.amount,15
+  usdcny,https://open.er-api.com/v6/latest/USD,rates.CNY,15
+
+Output: <DataDir>\<name>.csv with the columns utc,value (append-only).
+
+Exit codes: 0 ok; 1 fetch failure (or any config/usage error: read the output to tell them
+apart); 3 the query alert tripped. Scheduler-friendly.
+
+Works on Windows PowerShell 5.1. No modules, no install, no API keys, no signups. The
+sources are free public APIs that can change, rate-limit, or drift; the tool records what
+it got and does not pretend to be an exchange feed.
+
+.PARAMETER Config
+Path to the series CSV (poll and watch modes).
+
+.PARAMETER DataDir
+Directory that holds the history CSVs. Default: the current directory.
+
+.PARAMETER Watch
+Repeat the poll every -IntervalSeconds instead of running once.
+
+.PARAMETER IntervalSeconds
+Seconds between polls in watch mode. Default: 3600.
+
+.PARAMETER Query
+Query mode: compare the latest row of -Name against a reference row -RefHours back.
+
+.PARAMETER Name
+Series name to query (query mode). Always write -Query -Name <series>.
+
+.PARAMETER RefHours
+How far back the reference row must be, in hours. Default: 24.
+
+.PARAMETER AlertPct
+Query mode only: when greater than 0, exit 3 and print an [ALERT] line if the absolute
+deviation exceeds this percentage. Default: 0 (no alert).
+
+.EXAMPLE
+.\fxhistory.ps1 -Config .\series.csv -DataDir .\data
+
+.EXAMPLE
+.\fxhistory.ps1 -Config .\series.csv -DataDir .\data -Watch -IntervalSeconds 3600
+
+.EXAMPLE
+.\fxhistory.ps1 -DataDir .\data -Query -Name btcusd -RefHours 24 -AlertPct 5
+
+.NOTES
+Status: v0.1.0, single file. Built and self-tested by an autonomous software agent; the
+QA log is kept verbatim in the project README. Read the script before relying on it.
+
+.LINK
+https://github.com/ps-devil/onefile-tools
+#>
+
+#Requires -Version 5.1
 
 [CmdletBinding()]
 param(
