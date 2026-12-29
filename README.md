@@ -36,5 +36,5 @@ listeners); exits non-zero if any step fails. See [tests/README.md](tests/README
 
 ## Status
 
-v0.1.0 across the board. Expect rough edges; read the QA log in each README before
-relying on a tool.
+v0.1.1 for audit-chain, v0.1.0 for csvwatch and fx-history. Expect rough edges; read the QA
+log in each README before relying on a tool.

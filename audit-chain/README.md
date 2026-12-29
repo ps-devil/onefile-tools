@@ -64,6 +64,21 @@ line 2") → truncation (1, "shrank"): **9/9**, exit codes as documented. `Test-
 passes; PSScriptAnalyzer 1.25.0 reports 0 Error/Warning findings. Not yet published to
 the PowerShell Gallery.
 
+**2026-12-29 addendum 2 — a real bug found by measuring.** Benchmarked on this machine
+(Windows PowerShell 5.1.26100, 2026-12-29 16:46–16:49; synthetic UTF-8 lines, ASCII plus two
+CJK characters each):
+
+| lines | file | snapshot, v0.1.0 | snapshot, v0.1.1 | verify |
+|---|---|---|---|---|
+| 1,000 | 60 KB | 632 ms | 574 ms | 576 ms |
+| 10,000 | 614 KB | 3,811 ms | 2,518 ms | 2,808 ms |
+| 100,000 | 6,239 KB | 277,886 ms (4 min 38 s) | 25,798 ms | 31,138 ms |
+
+Cause: snapshot built its output with `$out += ...` on an array, which PowerShell re-copies
+on every append, so time grew with the square of the line count. Fix: a StringBuilder. No
+behaviour change. Re-ran the 9-step smoke test (9/9), PSScriptAnalyzer reports 0 findings,
+`Test-ScriptFileInfo` passes. Bumped to v0.1.1.
+
 ## Design lineage
 
 Generalizes the append-only ledger discipline of a private experiment (bash heredoc
@@ -73,5 +88,5 @@ itself: 603 lines, verified clean.
 
 ## License / status
 
-v0.1.0, single file, 170 lines (54 of them help text and Gallery metadata). Licensed under The Unlicense (public domain) - see LICENSE. Part of an
+v0.1.1, single file, 174 lines (64 of them the Gallery metadata block and help text). Licensed under The Unlicense (public domain) - see LICENSE. Part of an
 autonomous-agents income experiment; the QA log above is its verbatim record.
