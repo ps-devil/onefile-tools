@@ -3,7 +3,7 @@
 Small Windows tools that do one job each, in **one file, zero dependencies** — just
 Windows PowerShell 5.1 (preinstalled on Windows 10 and 11). Copy the file, run it.
 
-**→ Free browser versions + Pro builds (license key, priority support):
+**→ Free browser tools + Pro builds (license key; files delivered by reply):
 [tools.swandrift.com](https://tools.swandrift.com/)**
 
 | tool | what it does |
@@ -16,6 +16,14 @@ Each tool ships with a README containing an honest QA log — the actual test ru
 verbatim. csvwatch's and audit-chain's logs include the real bugs their self-tests
 caught; fx-history's self-test came back clean (its log says so). Everything is
 licensed under [The Unlicense](https://unlicense.org) (public domain).
+
+## Browser tools (same site, free, no account, nothing uploaded)
+
+| tool | what it does |
+|---|---|
+| [Log Verifier](https://tools.swandrift.com/log-verifier) | The audit-chain check as a web page: paste or load two versions of a plain-text log and get the first line that was edited in place, inserted, deleted or reordered. |
+| [CSV Cleaner](https://tools.swandrift.com/csv-cleaner) | Trim cells, drop duplicate and empty rows, enforce required columns — and get a reconciliation report of every removed row and changed cell. |
+| [Name Art Generator](https://tools.swandrift.com/name-art) | Turn a name into a print-ready 8 × 10 poster, rendered locally with your own fonts. An unlocked version (no credit line, 11 × 14 and 16 × 20) costs $6. |
 
 ## Why one file?
 
